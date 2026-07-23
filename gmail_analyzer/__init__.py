@@ -1,0 +1,2 @@
+"""Gmail Storage Analyzer package."""
+

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gmail Storage Analyzer</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main>
+      <header class="topbar">
+        <div>
+          <h1>Gmail Storage Analyzer</h1>
+          <p>Local metadata scan for large Gmail messages and attachments.</p>
+        </div>
+        <div class="header-actions">
+          {% if not credentials_missing and token_missing %}
+            <a class="button-link secondary" href="{{ url_for('authorize') }}">Connect Google</a>
+          {% endif %}
+          <button id="scanButton">Scan Gmail</button>
+        </div>
+      </header>
+
+      {% if credentials_missing %}
+        <section class="notice error">
+          <strong>credentials.json is missing.</strong>
+          Add the OAuth credentials file next to app.py before scanning.
+        </section>
+      {% elif token_missing %}
+        <section class="notice">
+          <strong>Google is not connected.</strong>
+          Use Connect Google once, then scan Gmail.
+        </section>
+      {% endif %}
+
+      <section class="summary">
+        <div><span>Total messages</span><strong id="totalMessages">0</strong></div>
+        <div><span>Total storage</span><strong id="totalStorage">0 MB</strong></div>
+        <div><span>Selected</span><strong id="selectedCount">0</strong></div>
+        <div><span>Selected storage</span><strong id="selectedStorage">0 MB</strong></div>
+      </section>
+
+      <section class="control-panel">
+        <div class="panel-heading">
+          <h2>Scan Gmail</h2>
+          <p>Queries Gmail with these limits.</p>
+        </div>
+        <div class="filters">
+          <label>Date from <input id="scanDateFrom" type="date"></label>
+          <label>Date to <input id="scanDateTo" type="date"></label>
+          <label>Minimum MB <input id="scanMinSize" type="number" min="0" step="1"></label>
+          <label>Sender <input id="scanSender" type="search" placeholder="sender@example.com"></label>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <div class="panel-heading">
+          <h2>Filter Results</h2>
+          <p>Filters only the messages already scanned.</p>
+        </div>
+        <div class="filters">
+          <label>Date from <input id="filterDateFrom" type="date"></label>
+          <label>Date to <input id="filterDateTo" type="date"></label>
+          <label>Minimum MB <input id="filterMinSize" type="number" min="0" step="1"></label>
+          <label>Sender <input id="filterSender" type="search" placeholder="sender@example.com"></label>
+          <button id="applyFilters">Filter Results</button>
+        </div>
+      </section>
+
+      <section id="progressPanel" class="notice hidden">
+        <div class="spinner"></div>
+        <span id="progressText">Scanning...</span>
+        <button id="stopScanButton" class="danger" type="button">Stop</button>
+      </section>
+
+      <section id="bulkToolbar" class="toolbar hidden">
+        <button id="selectAll">Select All</button>
+        <button id="deselectAll">Deselect All</button>
+        <button id="downloadSelected">Download Selected</button>
+        <button id="deleteSelected" class="danger">Delete Selected</button>
+      </section>
+
+      <table id="messagesTable" class="display">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Date</th>
+            <th>From</th>
+            <th>Subject</th>
+            <th>Size (MB)</th>
+            <th>Has Attachment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

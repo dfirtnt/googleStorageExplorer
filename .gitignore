@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.pyc
+
+credentials.json
+token.json
+*.zip
+.DS_Store
